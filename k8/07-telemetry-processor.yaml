@@ -1,0 +1,51 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: telemetry-processor
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: telemetry-processor
+  template:
+    metadata:
+      labels:
+        app: telemetry-processor
+    spec:
+      containers:
+        - name: telemetry-processor
+          image: kelvinprabhu/telemetry-dashboard-processor:latest
+          ports:
+            - containerPort: 3000
+          envFrom:
+            - configMapRef:
+                name: telemetry-processor-config
+            - configMapRef:
+                name: telemetry-shared-config
+          env:
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: oan-secrets
+                  key: POSTGRES_PASSWORD
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "100m"
+            limits:
+              memory: "256Mi"
+              cpu: "300m"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: telemetry-processor
+  namespace: default
+spec:
+  selector:
+    app: telemetry-processor
+  ports:
+    - port: 3000
+      targetPort: 3000
+  type: ClusterIP

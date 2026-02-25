@@ -1,0 +1,73 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: oan-llm-config
+  namespace: default
+data:
+  REDIS_HOST: "redis"
+  REDIS_PORT: "6379"
+  REDIS_DB: "0"
+  BAP_ID: "oan-mock"
+  BAP_URI: "http://beckn-mock:8001"
+  BAP_ENDPOINT: "http://beckn-mock:8001/api/v1/search"
+  ENVIRONMENT: "development"
+  LLM_PROVIDER: "gemini"
+  LLM_MODEL_NAME: "gemini-2.5-flash"
+  NOMINATIM_URL: "http://nominatim:8080"
+  WEB_CONCURRENCY: "2"
+  UVICORN_WORKERS: "2"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: oan-ui-config
+  namespace: default
+data:
+  VITE_API_URL: "http://oan-llm:80"
+  VITE_BYPASS_AUTH: "false"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: telemetry-shared-config
+  namespace: default
+data:
+  DB_USER: "localhost"
+  DB_HOST: "telemetry-postgres"
+  DB_NAME: "telemetry"
+  DB_PORT: "5432"
+  DB_POOL_MAX: "20"
+  DB_IDLE_TIMEOUT_MS: "30000"
+  DB_CONN_TIMEOUT_MS: "5000"
+  NODE_ENV: "development"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: telemetry-service-config
+  namespace: default
+data:
+  PORT: "3001"
+  API_PREFIX: "/v1"
+  CORS_ORIGIN: "*"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: telemetry-processor-config
+  namespace: default
+data:
+  PORT: "3000"
+  LOG_LEVEL: "debug"
+  BATCH_SIZE: "500"
+  CRON_SCHEDULE: "*/2 * * * *"
+  LEADERBOARD_REFRESH_SCHEDULE: "0 1 * * *"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: telemetry-ui-config
+  namespace: default
+data:
+  VITE_SERVER_URL: "http://telemetry-processor:3000"
+  VITE_WATCHTOWER_BASE_URL: "http://telemetry-dashboard-service:3001"

@@ -1,0 +1,18 @@
+# Terraform secrets & state
+terraform.tfvars
+*.tfstate
+*.tfstate.backup
+.terraform/
+.terraform.lock.hcl
+
+# Terraform state backups (including timestamped ones)
+*.backup
+
+# SSH keys
+*.pem
+
+# Environment files with credentials
+Env-path-file/
+
+# Kubernetes secrets
+k8/secrets.yaml

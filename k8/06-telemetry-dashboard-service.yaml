@@ -1,0 +1,57 @@
+# 06-telemetry-dashboard-service.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: telemetry-dashboard-service
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: telemetry-dashboard-service
+  template:
+    metadata:
+      labels:
+        app: telemetry-dashboard-service
+    spec:
+      containers:
+        - name: telemetry-dashboard-service
+          image: kelvinprabhu/oan-telementry-service:latest
+          ports:
+            - containerPort: 3001
+          envFrom:
+            - configMapRef:
+                name: telemetry-service-config
+            - configMapRef:
+                name: telemetry-shared-config
+          env:
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: oan-secrets
+                  key: POSTGRES_PASSWORD
+            - name: JWT_PUBLIC_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: oan-secrets
+                  key: JWT_PUBLIC_KEY
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "100m"
+            limits:
+              memory: "256Mi"
+              cpu: "300m"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: telemetry-dashboard-service
+  namespace: default
+spec:
+  selector:
+    app: telemetry-dashboard-service
+  ports:
+    - port: 3001
+      targetPort: 3001
+  type: ClusterIP

@@ -1,0 +1,50 @@
+# ──────────────────────────────────
+# General
+# ──────────────────────────────────
+proj_name     = "OAN"
+aws_region    = "us-west-2"
+key_pair_name = "batman"
+
+# ──────────────────────────────────
+# Networking
+# ──────────────────────────────────
+vpc_cidr             = "10.0.0.0/16"
+cidr_public_subnet   = ["10.0.1.0/24", "10.0.3.0/24"]
+cidr_private_subnet  = ["10.0.2.0/24", "10.0.4.0/24"]
+us_availability_zone = ["us-west-2a", "us-west-2b"]
+
+# ──────────────────────────────────
+# EC2 Instances
+# ──────────────────────────────────
+nginx_instance_type = "t2.micro"
+
+ec2_roles = ["database", "Key-cloak", "nominatim"]
+
+ec2_instance_types = {
+  "database"  = "t3.xlarge"
+  "Key-cloak" = "t3.small"
+  "nominatim" = "t3.small"
+}
+
+# ──────────────────────────────────
+# ECR
+# ──────────────────────────────────
+ecr_region       = "ap-south-1"
+ecr_registry_url = "379220350808.dkr.ecr.ap-south-1.amazonaws.com"
+
+# ──────────────────────────────────
+# EKS
+# ──────────────────────────────────
+eks_cluster_name      = "OAN-cluster"
+eks_cluster_version   = "1.31"
+eks_node_instance_type = "t3.large"
+
+# ──────────────────────────────────
+# Credentials (sensitive) — fill in before running
+# ──────────────────────────────────
+postgres_user                     = "OAN"
+postgres_password                 =
+postgres_db                       = "telemetry"
+opensearch_initial_admin_password =
+keycloak_admin                    = "admin"
+keycloak_admin_password           =

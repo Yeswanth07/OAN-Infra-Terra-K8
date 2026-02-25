@@ -1,0 +1,74 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: oan-llm
+  namespace: default
+  labels:
+    app: oan-llm
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: oan-llm
+  template:
+    metadata:
+      labels:
+        app: oan-llm
+    spec:
+      containers:
+        - name: oan-llm
+          image: kelvinprabhu/oan-llm:ap-south-1
+          
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: oan-llm-config
+          env:
+            - name: GEMINI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: oan-secrets
+                  key: GEMINI_API_KEY
+            - name: MAPBOX_API_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: oan-secrets
+                  key: MAPBOX_API_TOKEN
+            - name: LOGFIRE_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: oan-secrets
+                  key: LOGFIRE_TOKEN
+          resources:
+            requests:
+              memory: "512Mi"
+              cpu: "300m"
+            limits:
+              memory: "2Gi"      # increased from 1Gi
+              cpu: "1000m"
+          readinessProbe:
+            tcpSocket:
+              port: 8000
+            initialDelaySeconds: 20
+            periodSeconds: 10
+            failureThreshold: 5
+          livenessProbe:
+            tcpSocket:
+              port: 8000
+            initialDelaySeconds: 40
+            periodSeconds: 20
+            failureThreshold: 3
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: oan-llm
+  namespace: default
+spec:
+  selector:
+    app: oan-llm
+  ports:
+    - port: 80
+      targetPort: 8000
+  type: ClusterIP
