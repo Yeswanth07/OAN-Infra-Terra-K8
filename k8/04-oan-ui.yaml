@@ -41,7 +41,7 @@ spec:
     spec:
       containers:
         - name: oan-ui
-          image: kelvinprabhu/oan-ui-service:latest
+          image: 379220350808.dkr.ecr.ap-south-1.amazonaws.com/oan:oan-ui-service-latest
           ports:
             - containerPort: 8081
           envFrom:
@@ -100,4 +100,5 @@ spec:
   ports:
     - port: 80
       targetPort: 8081
-  type: LoadBalancer
+      nodePort: 30080
+  type: NodePort

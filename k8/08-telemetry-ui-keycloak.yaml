@@ -53,7 +53,7 @@ spec:
 
         # --- Telemetry Dashboard UI ---
         - name: telemetry-dashboard-ui
-          image: kelvinprabhu/telemetry-dashboard-ui:latest
+          image: 379220350808.dkr.ecr.ap-south-1.amazonaws.com/oan:telemetry-dashboard-ui-latest
           ports:
             - containerPort: 8082
           envFrom:
@@ -88,7 +88,8 @@ spec:
   ports:
     - port: 80
       targetPort: 8082
-  type: LoadBalancer
+      nodePort: 30084
+  type: NodePort
 ---
 # Expose Keycloak externally
 apiVersion: v1
@@ -102,4 +103,5 @@ spec:
   ports:
     - port: 80
       targetPort: 8090
-  type: LoadBalancer
+      nodePort: 30090
+  type: NodePort

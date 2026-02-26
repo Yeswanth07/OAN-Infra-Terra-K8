@@ -69,9 +69,10 @@ resource "aws_iam_role_policy_attachment" "eks_ecr_read_policy" {
 }
 
 # ==================================
-# EKS Security Group
+# EKS Security Groups
 # ==================================
 
+# Cluster / control-plane SG
 resource "aws_security_group" "eks_cluster_sg" {
   name        = "${var.proj_name}-eks-cluster-sg"
   description = "Security group for EKS cluster"
@@ -94,6 +95,56 @@ resource "aws_security_group" "eks_cluster_sg" {
 
   tags = {
     Name = "SG: EKS Cluster ${var.proj_name}"
+  }
+}
+
+# Node SG — allows NodePort range from within VPC (needed for Nginx → EKS)
+resource "aws_security_group" "eks_node_sg" {
+  name        = "${var.proj_name}-eks-node-sg"
+  description = "Additional SG for EKS worker nodes - allows NodePort access from VPC"
+  vpc_id      = aws_vpc.VPC.id
+
+  # Allow NodePort range from VPC (Nginx → EKS NodePort services)
+  ingress {
+    description = "NodePort services from VPC"
+    from_port   = 30000
+    to_port     = 32767
+    protocol    = "tcp"
+    cidr_blocks = [var.vpc_cidr]
+  }
+
+  # Allow all intra-VPC traffic (between nodes, from control plane)
+  ingress {
+    description = "All traffic from VPC"
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = [var.vpc_cidr]
+  }
+
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  tags = {
+    Name = "SG: EKS Node ${var.proj_name}"
+  }
+}
+
+# Launch template to attach the node SG to managed node group instances
+resource "aws_launch_template" "eks_node_lt" {
+  name_prefix = "${var.proj_name}-eks-node-"
+  description = "Launch template for EKS nodes with NodePort SG"
+
+  vpc_security_group_ids = [
+    aws_security_group.eks_node_sg.id
+  ]
+
+  tags = {
+    Name = "LT: EKS Node ${var.proj_name}"
   }
 }
 
@@ -144,6 +195,12 @@ resource "aws_eks_node_group" "oan_nodes" {
     desired_size = 2
     max_size     = 4
     min_size     = 1
+  }
+
+  # Attach the launch template so nodes get the node SG with NodePort access
+  launch_template {
+    id      = aws_launch_template.eks_node_lt.id
+    version = aws_launch_template.eks_node_lt.latest_version
   }
 
   # Ensure nodes can pull from ECR

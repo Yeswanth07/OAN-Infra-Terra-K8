@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: oan-llm
-          image: kelvinprabhu/oan-llm:ap-south-1
+          image: 379220350808.dkr.ecr.ap-south-1.amazonaws.com/oan:mh-oan-api-LLM
           
           ports:
             - containerPort: 8000
@@ -71,4 +71,5 @@ spec:
   ports:
     - port: 80
       targetPort: 8000
-  type: ClusterIP
+      nodePort: 30081
+  type: NodePort

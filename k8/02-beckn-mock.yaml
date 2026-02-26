@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: beckn-mock
-          image: kelvinprabhu/beckn-mock:latest
+          image: 379220350808.dkr.ecr.ap-south-1.amazonaws.com/oan:Beckn-mock-latest
           ports:
             - containerPort: 8001
           resources:
@@ -53,4 +53,5 @@ spec:
   ports:
     - port: 8001
       targetPort: 8001
-  type: ClusterIP
+      nodePort: 30083
+  type: NodePort

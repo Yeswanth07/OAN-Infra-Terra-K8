@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: telemetry-processor
-          image: kelvinprabhu/telemetry-dashboard-processor:latest
+          image: 379220350808.dkr.ecr.ap-south-1.amazonaws.com/oan:telemetry-dashboard-processor
           ports:
             - containerPort: 3000
           envFrom:

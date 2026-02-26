@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
         - name: telemetry-dashboard-service
-          image: kelvinprabhu/oan-telementry-service:latest
+          image: 379220350808.dkr.ecr.ap-south-1.amazonaws.com/oan:telemetry-dashboard-service
           ports:
             - containerPort: 3001
           envFrom:
@@ -54,4 +54,5 @@ spec:
   ports:
     - port: 3001
       targetPort: 3001
-  type: ClusterIP
+      nodePort: 30082
+  type: NodePort
